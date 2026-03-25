@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "examples/buggy_app.py", line 31, in <module>
+    output = load_users(users)
+  File "examples/buggy_app.py", line 25, in load_users
+    result = process_user(item)
+  File "examples/buggy_app.py", line 16, in process_user
+    avg = calculate_average(scores)
+  File "examples/buggy_app.py", line 8, in calculate_average
+    return total / len(numbers)
+ZeroDivisionError: division by zero
