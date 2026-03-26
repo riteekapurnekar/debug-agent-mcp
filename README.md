@@ -1,6 +1,6 @@
 # debug-agent-mcp
 
-An agentic code debugging tool built with Python, Claude (Anthropic), and MCP (Model Context Protocol). Feed it a buggy source file and an error log — Claude autonomously traces the root cause through a multi-turn tool-calling loop, applies a fix, and validates it passes syntax and compile checks before finishing.
+An agentic code debugging tool built with Python, Claude (Anthropic), and MCP (Model Context Protocol). Feed it a buggy source file and an error log, Claude autonomously traces the root cause through a multi-turn tool-calling loop, applies a fix, and validates it passes syntax and compile checks before finishing.
 
 ---
 
@@ -14,7 +14,7 @@ parse_log → read_code → run_linter → suggest_fix → validate_fix
      └──────────── retry if validation fails ─────────────┘
 ```
 
-At each step, Claude decides which tool to call next based on what it has learned so far. If the fix fails validation, Claude reasons about why and tries again — without any manual intervention. This is what makes it an agent rather than a single prompt call.
+At each step, Claude decides which tool to call next based on what it has learned so far. If the fix fails validation, Claude reasons about why and tries again, without any manual intervention. This is what makes it an agent rather than a single prompt call.
 
 ---
 
@@ -27,7 +27,7 @@ At each step, Claude decides which tool to call next based on what it has learne
 | AI SDK | Anthropic Python SDK | ≥ 0.49.0 |
 | Agent protocol | MCP (Model Context Protocol) | ≥ 1.0.0 |
 | Linter | pyflakes | ≥ 3.0.0 |
-| IDE | VS Code | — |
+| IDE | VS Code | 1.112.0 |
 | Version control | Git + GitHub | 2.51.0 |
 
 ---
@@ -37,8 +37,8 @@ At each step, Claude decides which tool to call next based on what it has learne
 ```
 debug-agent-mcp/
 │
-├── server.py           # MCP server — defines the 5 tools Claude can call
-├── agent.py            # Agentic loop — drives Claude through tool calls until bug is fixed
+├── server.py           # MCP server - defines the 5 tools Claude can call
+├── agent.py            # Agentic loop - drives Claude through tool calls until bug is fixed
 ├── requirements.txt    # Python dependencies
 │
 ├── examples/
@@ -48,7 +48,7 @@ debug-agent-mcp/
 └── README.md
 ```
 
-### `server.py` — The toolbox
+### `server.py` - The toolbox
 
 Defines 5 MCP tools that Claude can call during the debugging session:
 
@@ -60,13 +60,13 @@ Defines 5 MCP tools that Claude can call during the debugging session:
 | `suggest_fix` | Takes Claude's corrected version of the file and writes it to disk. Saves a `.bak` backup of the original before making any changes. |
 | `validate_fix` | After the fix is written, checks that the file passes syntax and compile validation. Returns `valid: true/false` so Claude knows whether to retry. |
 
-### `agent.py` — The brain
+### `agent.py` - The brain
 
 Manages the full conversation with Claude. Sends the initial code + log, then loops:
 - If Claude's `stop_reason` is `tool_use` → execute the tool, append result to conversation history, loop again
 - If Claude's `stop_reason` is `end_turn` → Claude is done, print the final explanation and exit
 
-The conversation history is passed in full on every API call because the Anthropic API is stateless — Claude has no memory between calls unless you provide it.
+The conversation history is passed in full on every API call because the Anthropic API is stateless, Claude has no memory between calls unless you provide it.
 
 ---
 
@@ -75,7 +75,7 @@ The conversation history is passed in full on every API call because the Anthrop
 ### Prerequisites
 
 - Python 3.10+
-- An Anthropic API key — get one at https://console.anthropic.com
+- An Anthropic API key - get one at https://console.anthropic.com
 
 ### Installation
 
@@ -186,7 +186,7 @@ Most Claude integrations send one prompt and get one response. This project impl
 4. This continues across multiple iterations until Claude is confident the bug is fixed
 5. If `validate_fix` returns `valid: false`, Claude re-reasons and retries with a different fix
 
-The agent is stateless at the API level but stateful through conversation history — every tool result accumulates in the message history so Claude has full context at each step.
+The agent is stateless at the API level but stateful through conversation history, every tool result accumulates in the message history so Claude has full context at each step.
 
 ---
 
